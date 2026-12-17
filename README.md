@@ -24,9 +24,8 @@ It allows users to upload documents, check content similarity, review matched so
 | Framework | ASP.NET Core MVC |
 | Frontend | HTML, CSS, JavaScript |
 | Database | Microsoft SQL Server |
-| Database Management | SQL Server Management Studio 22 |
-| ORM | Entity Framework Core |
-| Development Environment | Visual Studio |
+| ORM | Entity Framework Core 10 |
+| Development Environment | Visual Studio / Visual Studio Code |
 | Document Processing | NPOI and PdfPig |
 | Plagiarism Search | Tavily API |
 | Translation | MyMemory Translation API |
@@ -37,6 +36,8 @@ It allows users to upload documents, check content similarity, review matched so
 TRACE/
 └── PlagDet/
     ├── Controllers/
+    ├── Data/
+    ├── Migrations/
     ├── Models/
     ├── Properties/
     ├── Services/
@@ -53,17 +54,20 @@ TRACE/
 
 Before running TRACE, make sure you have:
 
-- Visual Studio with ASP.NET and web development workload.
-- .NET 10 SDK.
-- Microsoft SQL Server.
-- SQL Server Management Studio (SSMS).
-- Git (optional, for cloning the repository).
+- .NET 10 SDK
+- Visual Studio Code or Visual Studio
+- C# Dev Kit extension (recommended for VS Code)
+- Microsoft SQL Server (installed and running)
+- Git
+- Internet connection
+
+**Note:** SQL Server Management Studio (SSMS) is optional. It is a database management tool, not the database engine itself.
 
 ## Installation and Setup
 
 ### 1. Clone the Repository
 
-Clone the group repository:
+Open a terminal and run:
 
 ```bash
 git clone https://github.com/nox0909/Textual-Review-and-Analysis-for-Content-Evaluation-TRACE-.git
@@ -71,70 +75,102 @@ git clone https://github.com/nox0909/Textual-Review-and-Analysis-for-Content-Eva
 
 ### 2. Open the Project
 
+Open the cloned repository in VS Code.
+
 Navigate to:
 
 ```text
-TRACE/PlagDet/PlagDet.csproj
+TRACE/PlagDet
 ```
 
-Open `PlagDet.csproj` using Visual Studio.
+Open this folder in VS Code. Make sure you are in the directory containing `PlagDet.csproj`.
 
-### 3. Configure the Database
+### 3. Configure Your SQL Server Connection
 
-Open `appsettings.json` and configure the connection string for your local SQL Server instance.
+Each group member must configure their own SQL Server connection.
+
+Create or edit `appsettings.Development.json` inside the `PlagDet` folder.
 
 Example:
 
 ```json
-"ConnectionStrings": {
-  "DefaultConnection": "Server=localhost;Database=PlagDetDB;Trusted_Connection=True;TrustServerCertificate=True;"
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=YOUR-SERVER-NAME;Database=PlagDetDB;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
 }
 ```
 
-Make sure your SQL Server instance is running and accessible.
+Replace `YOUR-SERVER-NAME` with your own SQL Server instance name.
 
-### 4. Configure API Keys
+### 4. Configure the Tavily API Key
 
-TRACE uses external services for plagiarism searching and translation.
+TRACE uses the Tavily API for web source searching.
 
-Configure the required API credentials locally using .NET User Secrets or environment variables.
+Each group member must configure their own API key locally.
 
-**Do not commit API keys, passwords, or other private credentials to GitHub.**
+Open a terminal inside the `PlagDet` project folder and run:
+
+```bash
+dotnet user-secrets init
+dotnet user-secrets set "Tavily:ApiKey" "YOUR-TAVILY-API-KEY"
+```
+
+Replace `YOUR-TAVILY-API-KEY` with your actual Tavily API key.
+
+Never upload API keys or private credentials to GitHub.
 
 ### 5. Restore Dependencies
 
-Open the Package Manager Console or terminal in the project directory and run:
+In the terminal, make sure you are inside the `PlagDet` folder, then run:
 
 ```bash
 dotnet restore
 ```
 
-### 6. Apply Database Migrations
+### 6. Run the Application
 
-If the project contains Entity Framework Core migrations, run:
-
-```bash
-dotnet ef database update
-```
-
-If migrations are not included, the database schema must be created using the project's database setup.
-
-### 7. Run the Application
-
-Run the following command from the project directory:
+Run:
 
 ```bash
 dotnet run
 ```
 
-Alternatively, open the project in Visual Studio and click the Run button.
+Open the local URL displayed in the terminal.
+
+## Automatic Database Creation
+
+TRACE uses Entity Framework Core migrations.
+
+When the application starts, it automatically executes:
+
+```csharp
+db.Database.Migrate();
+```
+
+This means:
+
+- The `PlagDetDB` database is created if it does not exist and the SQL Server connection permits database creation.
+- The required database tables are created automatically.
+- Pending migrations are applied automatically.
+- Group members do not need to manually execute the SQL database script in SSMS.
+
+Each group member must have a working SQL Server instance and a valid database connection.
 
 ## Important Notes
 
 - Each group member must configure their own SQL Server connection.
-- Required API credentials must be configured locally.
-- Plagiarism similarity results are estimates and should be reviewed before making conclusions.
+- Each group member must provide their own Tavily API key.
 - Internet access is required for external search and translation services.
+- MyMemory translation is an external service.
+- Plagiarism similarity results are estimates and should be reviewed before making conclusions.
+- Do not commit API keys, passwords, database backups, or private credentials to GitHub.
 
 ## Project Information
 
