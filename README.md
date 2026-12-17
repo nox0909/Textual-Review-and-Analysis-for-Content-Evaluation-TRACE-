@@ -87,27 +87,17 @@ Open this folder in VS Code. Make sure you are in the directory containing `Plag
 
 ### 3. Configure Your SQL Server Connection
 
-Each group member must configure their own SQL Server connection.
+Each group member must configure their own SQL Server connection locally.
 
-Create or edit `appsettings.Development.json` inside the `PlagDet` folder.
+Open a terminal inside the `PlagDet` project folder and run:
 
-Example:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=YOUR-SERVER-NAME;Database=PlagDetDB;Trusted_Connection=True;TrustServerCertificate=True;"
-  },
-  "Logging": {
-    "LogLevel": {
-      "Default": "Information",
-      "Microsoft.AspNetCore": "Warning"
-    }
-  }
-}
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR-SERVER-NAME;Database=PlagDetDB;Trusted_Connection=True;TrustServerCertificate=True;"
 ```
 
 Replace `YOUR-SERVER-NAME` with your own SQL Server instance name.
+
+This stores your connection string locally without changing the shared project configuration.
 
 ### 4. Configure the Tavily API Key
 
@@ -118,13 +108,18 @@ Each group member must configure their own API key locally.
 Open a terminal inside the `PlagDet` project folder and run:
 
 ```bash
-dotnet user-secrets init
 dotnet user-secrets set "Tavily:ApiKey" "YOUR-TAVILY-API-KEY"
 ```
 
 Replace `YOUR-TAVILY-API-KEY` with your actual Tavily API key.
 
-Never upload API keys or private credentials to GitHub.
+If the project does not already have a `UserSecretsId` in `PlagDet.csproj`, run this command once before setting the secrets:
+
+```bash
+dotnet user-secrets init
+```
+
+Never upload API keys, passwords, or private credentials to GitHub.
 
 ### 5. Restore Dependencies
 
@@ -160,6 +155,7 @@ This means:
 - The required database tables are created automatically.
 - Pending migrations are applied automatically.
 - Group members do not need to manually execute the SQL database script in SSMS.
+- Existing databases with the migration already applied will not have that migration applied again.
 
 Each group member must have a working SQL Server instance and a valid database connection.
 
