@@ -1,0 +1,207 @@
+﻿@model PlagDet.Models.ViewModels.PlagiarismResultViewModel
+
+@{
+    ViewData["Title"] = "Plagiarism Results";
+
+    var similarity = Model.SimilarityPercentage;
+
+    var resultMessage = similarity >= 50
+        ? "High similarity detected"
+        : similarity >= 20
+            ? "Some similarities detected"
+            : "Low similarity detected";
+}
+
+<div class="dashboard-container">
+
+    <main class="dashboard-content results-page">
+
+        <div class="upload-profile">
+            <div class="profile-name">
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+            </div>
+        </div>
+
+        <!-- RESULTS HERO -->
+        <section class="results-hero">
+
+            <a href="/Home/Index" class="preview-back-link">
+                ← BACK TO DASHBOARD
+            </a>
+
+            <h1>PLAGIARISM RESULTS</h1>
+            <p>Your document has been analyzed by TRACE.</p>
+
+        </section>
+
+        <!-- RESULTS CARD -->
+        <section class="results-main-card">
+
+            <div class="results-document-heading">
+                <span class="preview-label">SCANNED DOCUMENT</span>
+                <h2>@Model.FileName</h2>
+                <p>
+                    Scan date:
+                    @(Model.CheckedAt?.ToString("MMMM dd, yyyy • hh:mm tt") ?? "Unknown")
+                </p>
+            </div>
+
+            <!-- SIMILARITY SCORE -->
+            <div class="results-score-section">
+
+                <div class="results-score-circle"
+                     style="--score: @similarity.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                    <div>
+                        <strong>@similarity.ToString("0.00")%</strong>
+                        <span>SIMILARITY</span>
+                    </div>
+                </div>
+
+                <div class="results-score-information">
+                    <span class="results-status-label">SCAN STATUS</span>
+
+                    <h2>@resultMessage</h2>
+
+                    <p>
+                        @if (similarity >= 50)
+                        {
+                            <text>TRACE found substantial matching text in your uploaded documents.</text>
+                        }
+                        else if (similarity >= 20)
+                        {
+                            <text>TRACE found some matching text in your uploaded documents.</text>
+                        }
+                        else
+                        {
+                            <text>TRACE found little or no matching text in your uploaded documents.</text>
+                        }
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- MATCHED SOURCES -->
+            <div class="results-matches-section">
+
+                <div class="results-section-heading">
+                    <div>
+                        <span class="preview-label">DOCUMENT COMPARISON</span>
+                        <h2>Matched Documents</h2>
+                    </div>
+
+                    <span class="results-match-count">
+                        @Model.MatchedSources.Count MATCHES
+                    </span>
+                </div>
+
+                @if (Model.MatchedSources.Any())
+                {
+                    <div class="results-match-list">
+
+                        @foreach (var source in Model.MatchedSources)
+                        {
+                            <div class="results-match-item">
+
+                                <div class="results-match-icon">
+                                    DOC
+                                </div>
+
+                                <div class="results-match-details">
+                                    <h3>@source.SourceTitle</h3>
+                                    <p>Uploaded document comparison</p>
+                                </div>
+
+                                <div class="results-match-percentage">
+                                    @source.SimilarityPercentage.ToString("0.00")%
+                                </div>
+
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(source.MatchedText))
+                            {
+                                <div class="matching-passages">
+
+                                    <div class="matching-passages-heading">
+                                        <span class="preview-label">DETECTED SIMILAR TEXT</span>
+                                        <span class="matching-passages-badge">MATCH FOUND</span>
+                                    </div>
+
+                                    <div class="matching-passages-content">
+                                        @foreach (var passage in source.MatchedText
+                                            .Split(new[] { "\r\n", "\n" },
+                                                StringSplitOptions.RemoveEmptyEntries))
+                                        {
+                                            <p>
+                                                <mark>@passage</mark>
+                                            </p>
+                                        }
+                                    </div>
+
+                                </div>
+                            }
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <div class="results-empty-state">
+                        <h3>No matching documents found</h3>
+                        <p>
+                            TRACE did not find matching text in your other uploaded documents.
+                        </p>
+                    </div>
+                }
+
+            </div>
+
+            <!-- DISCLAIMER -->
+            <div class="results-disclaimer">
+                <p>
+                    <strong>Note:</strong>
+                    This is a preliminary similarity check against documents
+                    uploaded to your TRACE account. A similarity percentage
+                    does not automatically mean plagiarism has occurred.
+                </p>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="results-actions">
+
+                <!-- TRANSLATE BUTTON -->
+                <a href="@Url.Action("Translate", "Documents", new { id = Model.ResultID, mode = "document" })"
+                   class="preview-check-button">
+                    TRANSLATE
+                </a>
+
+                <!-- GO BACK TO DOCUMENT BUTTON -->
+                <a asp-controller="Documents"
+                   asp-action="Preview"
+                   asp-route-id="@Model.DocumentID"
+                   class="preview-check-button">
+                    GO BACK TO DOCUMENT
+                </a>
+
+            </div>
+
+        </section>
+
+        <p class="plagiarism-footer-note">
+            TRACE — Helping you maintain originality in every document.
+        </p>
+
+    </main>
+
+</div>

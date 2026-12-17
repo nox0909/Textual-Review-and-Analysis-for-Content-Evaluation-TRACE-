@@ -1,0 +1,290 @@
+﻿@model PlagDet.Models.ViewModels.ScanHistoryViewModel
+
+@{
+    ViewData["Title"] = "Activity History";
+}
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <span>TRACE</span>
+
+            <svg viewBox="0 0 64 64"
+                 class="sidebar-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+
+            </svg>
+        </div>
+
+        <nav class="sidebar-navigation">
+
+            <ul class="sidebar-menu">
+
+                <li>
+                    <a asp-controller="Home" asp-action="Index">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="TranslationLibrary">
+                        Translate
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="History"
+                       class="active">
+                        History
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents" asp-action="Upload">
+                        Documents
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Account" asp-action="Settings">
+                        Settings
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="sidebar-logout">
+                    Logout
+                </button>
+
+            </form>
+
+            <div class="sidebar-brand">
+                <p>TRACE</p>
+                <small>Your writing companion</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-content history-page">
+
+        <div class="upload-profile">
+
+            <div class="profile-name">
+
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+
+            </div>
+
+        </div>
+
+        <!-- HERO -->
+        <section class="history-hero">
+
+            <span class="preview-label">YOUR ACTIVITY</span>
+
+            <h1>ACTIVITY HISTORY</h1>
+
+            <p>
+                Keep track of your previous plagiarism checks and translations.
+                Review your results and saved translations whenever you need them.
+            </p>
+
+            <div class="history-hero-note">
+                <span>✦</span>
+                Every scan and translation, all in one place.
+            </div>
+
+        </section>
+
+        <!-- HISTORY LIST -->
+        <section class="history-container">
+
+            <div class="history-heading">
+
+                <div>
+                    <span class="preview-label">YOUR RECORDS</span>
+                    <h2>Previous Activities</h2>
+                    <p>View your previously completed scans and translations.</p>
+                </div>
+
+                <div class="history-count">
+                    <span>@Model.History.Count</span>
+                    <small>TOTAL ACTIVITIES</small>
+                </div>
+
+            </div>
+
+            @if (Model.History.Any())
+            {
+                <div class="history-list">
+
+                    @foreach (var item in Model.History)
+                    {
+                        var languageName = item.TargetLanguage switch
+                        {
+                            "tl" => "Filipino",
+                            "en" => "English",
+                            "es" => "Spanish",
+                            "fr" => "French",
+                            "de" => "German",
+                            "ja" => "Japanese",
+                            "ko" => "Korean",
+                            "zh-CN" => "Chinese (Simplified)",
+                            "ar" => "Arabic",
+                            "it" => "Italian",
+                            "pt" => "Portuguese",
+                            "ru" => "Russian",
+                            "id" => "Indonesian",
+                            "th" => "Thai",
+                            "vi" => "Vietnamese",
+                            _ => item.TargetLanguage
+                        };
+
+                        <article class="history-card">
+
+                            <div class="history-file-icon">
+                                @item.FileType.TrimStart('.').ToUpperInvariant()
+                            </div>
+
+                            <div class="history-document-info">
+
+                                <span class="history-document-label">
+                                    @item.ScanType
+                                </span>
+
+                                <h3 title="@item.FileName">
+                                    @item.FileName
+                                </h3>
+
+                                <p>
+                                    @(item.ScanDate?.ToString("MMMM dd, yyyy · hh:mm tt")
+                                        ?? "Unknown date")
+                                </p>
+
+                            </div>
+
+                            @if (item.IsTranslation)
+                            {
+                                <div class="history-similarity">
+
+                                    <span>TRANSLATED INTO</span>
+
+                                    <strong>
+                                        @languageName
+                                    </strong>
+
+                                </div>
+
+                                <a href="@Url.Action("ViewTranslation", "Documents", new { id = item.TranslationID })"
+                                   class="history-view-button">
+
+                                    VIEW TRANSLATION
+                                    <span>→</span>
+
+                                </a>
+                            }
+                            else
+                            {
+                                <div class="history-similarity">
+
+                                    <span>SIMILARITY</span>
+
+                                    <strong>
+                                        @item.SimilarityPercentage.ToString("0.00")%
+                                    </strong>
+
+                                </div>
+
+                                <a href="@Url.Action("Results", "Documents", new { id = item.ResultID })"
+                                   class="history-view-button">
+
+                                    VIEW RESULTS
+                                    <span>→</span>
+
+                                </a>
+                            }
+
+                        </article>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="history-empty">
+
+                    <div class="history-empty-icon">↻</div>
+
+                    <h3>No activity history yet</h3>
+
+                    <p>
+                        Your completed plagiarism scans and translations
+                        will appear here. Upload a document and get started.
+                    </p>
+
+                    <a asp-controller="Documents"
+                       asp-action="Upload"
+                       class="history-view-button">
+
+                        UPLOAD DOCUMENT
+                        <span>→</span>
+
+                    </a>
+
+                </div>
+            }
+
+        </section>
+
+        <p class="plagiarism-footer-note">
+            TRACE — Your writing journey, organized.
+        </p>
+
+    </main>
+
+</div>

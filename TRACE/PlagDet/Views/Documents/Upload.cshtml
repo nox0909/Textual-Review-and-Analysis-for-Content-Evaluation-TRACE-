@@ -1,0 +1,328 @@
+﻿@{
+    ViewData["Title"] = "Upload Document";
+}
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <span>TRACE</span>
+
+            <svg viewBox="0 0 64 64"
+                 class="sidebar-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+
+            </svg>
+        </div>
+
+        <!-- SIDEBAR NAVIGATION -->
+        <nav class="sidebar-navigation">
+            <ul class="sidebar-menu">
+
+                <li>
+                    <a asp-controller="Home" asp-action="Index">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="TranslationLibrary"
+                       class="sidebar-link">
+                        Translate
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/Documents/History" class="sidebar-link">
+                        History
+                    </a>
+                </li>
+
+                <!-- DOCUMENTS -->
+                <li class="documents-menu-item">
+
+                    <button type="button"
+                            class="documents-menu-link"
+                            id="documentsMenuToggle"
+                            aria-expanded="true"
+                            aria-controls="documentsSubmenu">
+
+                        <span>Documents</span>
+
+                        <span class="documents-menu-arrow">
+                            &#9662;
+                        </span>
+
+                    </button>
+
+                    <!-- DOCUMENTS SUBMENU -->
+                    <ul class="documents-submenu" id="documentsSubmenu">
+
+                        <li>
+                            <a asp-controller="Documents"
+                               asp-action="Upload"
+                               class="active">
+                                Upload Document
+                            </a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Documents"
+                               asp-action="CheckPlagiarism">
+                                My Documents
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </li>
+
+                <li>
+                    <a asp-controller="Account"
+                       asp-action="Settings">
+                        Settings
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="sidebar-logout">
+                    Logout
+                </button>
+
+            </form>
+
+            <div class="sidebar-brand">
+                <p>TRACE</p>
+                <small>Your writing companion</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-content upload-page">
+
+        <!-- PROFILE -->
+        <div class="upload-profile">
+
+            <div class="profile-name">
+
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+
+            </div>
+
+        </div>
+
+        <!-- PAGE HEADING -->
+        <section class="upload-hero">
+
+            <h1>UPLOAD YOUR DOCUMENT</h1>
+
+            <p>
+                Check your document's originality with TRACE.
+                Upload your file to get started.
+            </p>
+
+        </section>
+
+        <!-- UPLOAD CARD -->
+        <section class="upload-main-card">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-3">
+            </div>
+
+            <!-- UPLOAD FORM -->
+            <form asp-controller="Documents"
+                  asp-action="Upload"
+                  method="post"
+                  enctype="multipart/form-data"
+                  id="documentUploadForm">
+
+                @Html.AntiForgeryToken()
+
+                <!-- DROP ZONE -->
+                <div class="upload-drop-zone" id="uploadDropZone">
+
+                    <div class="upload-file-icon">
+
+                        <svg viewBox="0 0 64 64"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.5"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="M18 7h19l12 12v25" />
+                            <path d="M37 7v13h12" />
+                            <path d="M18 7v50h23" />
+                            <path d="M32 43h20" />
+                            <path d="m43 34 9 9-9 9" />
+
+                        </svg>
+
+                    </div>
+
+                    <h2>Drop your file here</h2>
+
+                    <p>
+                        or browse your computer to select a document
+                    </p>
+
+                    <input type="file"
+                           id="documentFile"
+                           name="file"
+                           accept=".pdf,.doc,.docx,.txt"
+                           required />
+
+                    <label for="documentFile" class="upload-browse-button">
+                        Browse Files
+                    </label>
+
+                    <span class="upload-supported-formats">
+                        Supported formats: PDF, DOC, DOCX, TXT
+                    </span>
+
+                    <span class="upload-file-limit">
+                        Maximum file size: 10 MB
+                    </span>
+
+                </div>
+
+                <!-- SELECTED FILE PREVIEW -->
+                <div id="filePreview"
+                     class="file-preview-card"
+                     hidden>
+
+                    <div class="file-preview-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <path d="M14 2v6h6" />
+                            <path d="M8 13h8" />
+                            <path d="M8 17h8" />
+
+                        </svg>
+
+                    </div>
+
+                    <div class="file-preview-details">
+
+                        <strong id="selectedFileName">
+                            Document
+                        </strong>
+
+                        <small id="selectedFileSize">
+                            0 KB · Ready to upload
+                        </small>
+
+                    </div>
+
+                    <button type="button"
+                            id="removeFileButton"
+                            class="remove-file-button">
+
+                        REMOVE ATTACHED FILE
+
+                    </button>
+
+                </div>
+
+                <!-- UPLOAD BUTTON -->
+                <button type="submit" class="upload-submit-button">
+                    Upload Document
+                </button>
+
+            </form>
+
+            <div class="upload-footer-note">
+                Your documents are securely stored in TRACE.
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+@section Scripts {
+
+    <script src="~/js/document-upload.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const toggle = document.getElementById("documentsMenuToggle");
+            const submenu = document.getElementById("documentsSubmenu");
+
+            if (!toggle || !submenu) return;
+
+            toggle.addEventListener("click", function () {
+
+                const isExpanded =
+                    toggle.getAttribute("aria-expanded") === "true";
+
+                toggle.setAttribute("aria-expanded", String(!isExpanded));
+
+                submenu.classList.toggle("collapsed", isExpanded);
+
+            });
+
+        });
+    </script>
+
+}

@@ -1,0 +1,332 @@
+﻿@model PlagDet.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- TRACE LOGO -->
+        <div class="sidebar-logo">
+            <span>TRACE</span>
+
+            <svg viewBox="0 0 64 64"
+                 class="sidebar-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+
+            </svg>
+        </div>
+
+        <!-- NAVIGATION -->
+        <nav class="sidebar-navigation">
+
+            <ul class="sidebar-menu">
+
+                <li>
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="active">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="TranslationLibrary">
+                        Translate
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/Documents/History" class="sidebar-link">
+                        History
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="Upload">
+                        Documents
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Account" asp-action="Settings">
+                        Settings
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="sidebar-logout">
+                    Logout
+                </button>
+
+            </form>
+
+            <div class="sidebar-brand">
+                <p>TRACE</p>
+                <small>Your writing companion</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section class="dashboard-content">
+
+        <!-- WELCOME -->
+        <div class="welcome-section">
+
+            <div>
+                <h1>WELCOME!</h1>
+                <p>Ready to check your documents today?</p>
+            </div>
+
+            <!-- USER PROFILE -->
+            <div class="profile-name">
+
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+
+            </div>
+
+        </div>
+
+        <!-- UPLOAD SECTION -->
+        <div class="upload-card">
+
+            <h2>Start a New Check</h2>
+
+            <p>
+                Make sure your work is original.
+                Upload your document and let TRACE help you check it.
+            </p>
+
+            <a asp-controller="Documents"
+               asp-action="Upload"
+               class="upload-button">
+                Upload Document
+            </a>
+
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="dashboard-cards">
+
+            <!-- TOTAL DOCUMENTS UPLOADED -->
+            <div class="dashboard-card">
+                <h3>Documents Uploaded</h3>
+                <div class="dashboard-number">@Model.TotalDocuments</div>
+                <p>Total documents uploaded</p>
+            </div>
+
+            <!-- RECENT CHECKS -->
+            <div class="dashboard-card">
+                <h3>Recent Checks</h3>
+                <div class="dashboard-number">@Model.TotalScans</div>
+                <p>Your recent scans</p>
+            </div>
+
+            <!-- TRANSLATIONS -->
+            <div class="dashboard-card">
+                <h3>Translations</h3>
+                <div class="dashboard-number">@Model.TotalTranslations</div>
+                <p>Texts translated</p>
+            </div>
+
+        </div>
+
+        
+        <!-- RECENT ACTIVITY - MATCHES HISTORY PAGE -->
+        <section class="history-container dashboard-recent-history">
+
+            <div class="history-heading">
+
+                <div>
+                    <span class="preview-label">YOUR RECORDS</span>
+                    <h2>Recent Activity</h2>
+                    <p>Your three most recent scans and translations.</p>
+                </div>
+
+                <div class="history-count">
+                    <span>@Model.RecentActivities.Count</span>
+                    <small>RECENT ACTIVITIES</small>
+                </div>
+
+            </div>
+
+            @if (Model.RecentActivities.Any())
+            {
+                <div class="history-list">
+
+                    @foreach (var activity in Model.RecentActivities)
+                    {
+                        var languageName = activity.Description switch
+                        {
+                            "tl" => "Filipino",
+                            "en" => "English",
+                            "es" => "Spanish",
+                            "fr" => "French",
+                            "de" => "German",
+                            "ja" => "Japanese",
+                            "ko" => "Korean",
+                            "zh-CN" => "Chinese (Simplified)",
+                            "ar" => "Arabic",
+                            "it" => "Italian",
+                            "pt" => "Portuguese",
+                            "ru" => "Russian",
+                            "id" => "Indonesian",
+                            "th" => "Thai",
+                            "vi" => "Vietnamese",
+                            _ => activity.Description
+                        };
+
+                        <article class="history-card">
+
+                            <div class="history-file-icon">
+                                @activity.FileType.TrimStart('.').ToUpperInvariant()
+                            </div>
+
+                            <div class="history-document-info">
+
+                                <span class="history-document-label">
+                                    @activity.ActivityType
+                                </span>
+
+                                <h3 title="@activity.FileName">
+                                    @activity.FileName
+                                </h3>
+
+                                <p>
+                                    @(activity.ActivityDate?.ToString("MMMM dd, yyyy · hh:mm tt")
+                                        ?? "Unknown date")
+                                </p>
+
+                            </div>
+
+                            @if (activity.IsTranslation)
+                            {
+                                <div class="history-similarity">
+
+                                    <span>TRANSLATED INTO</span>
+
+                                    <strong>
+                                        @languageName
+                                    </strong>
+
+                                </div>
+
+                                <a href="@Url.Action("ViewTranslation", "Documents", new { id = activity.TranslationID })"
+                                   class="history-view-button">
+
+                                    VIEW TRANSLATION
+                                    <span>→</span>
+
+                                </a>
+                            }
+                            else
+                            {
+                                <div class="history-similarity">
+
+                                    <span>SIMILARITY</span>
+
+                                    <strong>
+                                        @activity.SimilarityPercentage.ToString("0.00")%
+                                    </strong>
+
+                                </div>
+
+                                <a href="@Url.Action("Results", "Documents", new { id = activity.ResultID })"
+                                   class="history-view-button">
+
+                                    VIEW RESULTS
+                                    <span>→</span>
+
+                                </a>
+                            }
+
+                        </article>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="history-empty">
+
+                    <div class="history-empty-icon">↻</div>
+
+                    <h3>No recent activity yet</h3>
+
+                    <p>
+                        Your completed plagiarism scans and translations
+                        will appear here.
+                    </p>
+
+                    <a asp-controller="Documents"
+                       asp-action="Upload"
+                       class="history-view-button">
+
+                        UPLOAD DOCUMENT
+                        <span>→</span>
+
+                    </a>
+
+                </div>
+            }
+
+            <div style="margin-top: 20px;">
+                <a asp-controller="Documents"
+                   asp-action="History"
+                   class="history-view-button">
+
+                    VIEW ALL HISTORY
+                    <span>→</span>
+
+                </a>
+            </div>
+
+        </section>
+
+</div>

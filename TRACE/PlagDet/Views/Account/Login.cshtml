@@ -1,0 +1,145 @@
+﻿@model PlagDet.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+<div class="auth-container">
+
+    <!-- LEFT: WATERCOLOR PANEL -->
+    <div class="auth-art-panel">
+
+        <div class="auth-logo">
+            <span>TRACE</span>
+
+            <!-- Magnifying glass logo -->
+            <svg viewBox="0 0 64 64"
+                 class="auth-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+            </svg>
+        </div>
+
+        <div class="auth-arrow">
+            →
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT: LOGIN FORM -->
+    <div class="auth-form-panel">
+
+        <div class="auth-form-content">
+
+            <h1>Login</h1>
+
+            <p class="auth-description">
+                Welcome! Please login your<br />
+                account.
+            </p>
+
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger auth-validation-summary">
+                </div>
+
+
+                <!-- EMAIL -->
+                <div class="auth-field">
+
+                    <label asp-for="Email">Email</label>
+
+                    <input asp-for="Email"
+                           class="auth-input"
+                           placeholder="Email"
+                           autocomplete="email" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+                <div class="auth-field">
+
+                    <label asp-for="Password">Password</label>
+
+                    <input asp-for="Password"
+                           class="auth-input"
+                           placeholder="Password"
+                           autocomplete="current-password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- REMEMBER ME AND FORGOT PASSWORD -->
+                <div class="auth-options">
+
+                    <label class="remember-option">
+                        <input asp-for="RememberMe" />
+                        <span>Remember me</span>
+                    </label>
+
+                    <a asp-controller="Account"
+                       asp-action="ForgotPassword"
+                       class="forgot-link">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+
+                <!-- LOGIN BUTTON -->
+                <button type="submit" class="auth-submit">
+                    Login
+                </button>
+
+
+                <!-- SIGN UP LINK -->
+                <p class="auth-switch">
+                    New User?
+
+                    <a asp-controller="Account"
+                       asp-action="Register">
+                        Sign Up
+                    </a>
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

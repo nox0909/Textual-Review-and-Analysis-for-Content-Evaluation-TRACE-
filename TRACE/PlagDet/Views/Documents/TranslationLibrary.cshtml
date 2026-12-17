@@ -1,0 +1,280 @@
+﻿@model PlagDet.Models.ViewModels.TranslationLibraryViewModel
+
+@{
+    ViewData["Title"] = "Translation Library";
+}
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR - PRESERVED -->
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- TRACE LOGO -->
+        <div class="sidebar-logo">
+            <span>TRACE</span>
+
+            <svg viewBox="0 0 64 64"
+                 class="sidebar-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+
+            </svg>
+        </div>
+
+        <!-- NAVIGATION -->
+        <nav class="sidebar-navigation">
+
+            <ul class="sidebar-menu">
+
+                <li>
+                    <a asp-controller="Home"
+                       asp-action="Index">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="TranslationLibrary"
+                       class="active">
+                        Translate
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/Documents/History" class="sidebar-link">
+                        History
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="Upload">
+                        Documents
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Account"
+                       asp-action="Settings">
+                        Settings
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="sidebar-logout">
+                    Logout
+                </button>
+
+            </form>
+
+            <div class="sidebar-brand">
+                <p>TRACE</p>
+                <small>Your writing companion</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-content translation-library-page">
+
+        <div class="upload-profile">
+
+            <div class="profile-name">
+
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+
+            </div>
+
+        </div>
+
+        <!-- HERO -->
+        <section class="translation-library-hero">
+
+            <div class="translation-library-hero-decoration"></div>
+
+            <span class="preview-label">TRACE LANGUAGE TOOLS</span>
+
+            <h1>TRANSLATE YOUR DOCUMENTS</h1>
+
+            <p>
+                Give your documents a new voice.
+                Choose a file and translate its contents into your preferred language.
+            </p>
+
+            <div class="translation-library-hero-note">
+                <span class="translation-library-sparkle">✦</span>
+                Your words, understood in every language.
+            </div>
+
+        </section>
+
+        <!-- DOCUMENT LIBRARY -->
+        <section class="translation-library-container">
+
+            <div class="translation-library-heading">
+
+                <div>
+                    <span class="preview-label">YOUR COLLECTION</span>
+                    <h2>My Documents</h2>
+                    <p>Select a document to begin translating.</p>
+                </div>
+
+                <div class="translation-library-count">
+                    <span>@Model.Documents.Count</span>
+                    <small>DOCUMENTS</small>
+                </div>
+
+            </div>
+
+            @if (Model.Documents.Any())
+            {
+                <div class="translation-library-grid">
+
+                    @foreach (var document in Model.Documents)
+                    {
+                        <article class="translation-document-card">
+
+                            <div class="translation-document-card-top">
+
+                                <div class="translation-document-icon">
+                                    <span>
+                                        @document.FileType.TrimStart('.').ToUpperInvariant()
+                                    </span>
+                                </div>
+
+                                @if (document.HasBeenScanned)
+                                {
+                                    <span class="translation-scanned">
+                                        <span class="status-dot"></span>
+                                        SCANNED
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="translation-not-scanned">
+                                        <span class="status-dot"></span>
+                                        NOT SCANNED
+                                    </span>
+                                }
+
+                            </div>
+
+                            <div class="translation-document-details">
+
+                                <span class="translation-document-label">
+                                    UPLOADED DOCUMENT
+                                </span>
+
+                                <h3 title="@document.FileName">
+                                    @document.FileName
+                                </h3>
+
+                                <p>
+                                    <span class="translation-calendar-icon">◷</span>
+                                    @(document.UploadedAt?.ToString("MMMM dd, yyyy")
+                                        ?? "Unknown date")
+                                </p>
+
+                            </div>
+
+                            <div class="translation-document-card-footer">
+
+                                <span>Ready to translate</span>
+
+                                @if (document.HasBeenScanned)
+                                {
+                                    <a href="@Url.Action("Translate", "Documents", new { id = document.LatestResultID, mode = "document" })"
+                                       class="translation-card-button">
+                                        TRANSLATE
+                                        <span>→</span>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a href="@Url.Action("TranslateDocument", "Documents", new { id = document.DocumentID })"
+                                       class="translation-card-button">
+                                        TRANSLATE
+                                        <span>→</span>
+                                    </a>
+                                }
+
+                            </div>
+
+                        </article>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="translation-library-empty">
+
+                    <div class="translation-empty-icon">文</div>
+
+                    <h3>Your library is waiting</h3>
+
+                    <p>
+                        You haven't uploaded any documents yet.
+                        Add your first document to start translating.
+                    </p>
+
+                    <a href="/Documents/Upload"
+                       class="translation-card-button">
+                        UPLOAD DOCUMENT
+                        <span>→</span>
+                    </a>
+
+                </div>
+            }
+
+        </section>
+
+        <p class="plagiarism-footer-note">
+            TRACE — Helping you understand writing in every language.
+        </p>
+
+    </main>
+
+</div>

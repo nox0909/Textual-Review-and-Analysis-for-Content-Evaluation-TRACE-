@@ -1,0 +1,162 @@
+﻿@model PlagDet.Models.ViewModels.DocumentPreviewViewModel
+
+@{
+    ViewData["Title"] = "Document Preview";
+}
+
+<div class="dashboard-container">
+
+    <main class="dashboard-content preview-page">
+
+        <div class="upload-profile">
+            <div class="profile-name">
+
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+
+            </div>
+        </div>
+
+        <!-- PAGE HEADING -->
+        <section class="preview-hero">
+
+            <a href="/Home/Index" class="preview-back-button">
+                ← BACK TO DASHBOARD
+            </a>
+
+            <h1>DOCUMENT PREVIEW</h1>
+            <p>Review your document before starting a plagiarism check.</p>
+
+        </section>
+
+        <!-- DOCUMENT PREVIEW CARD -->
+        <section class="preview-main-card">
+
+            <div class="preview-document-heading">
+
+                <div>
+                    <span class="preview-label">SELECTED DOCUMENT</span>
+
+                    <h2>@Model.FileName</h2>
+
+                    <p>
+                        @Model.FileType
+                        <span>•</span>
+                        Uploaded:
+                        @(Model.UploadedAt?.ToString("MMM dd, yyyy") ?? "Unknown")
+                    </p>
+                </div>
+
+                <div class="preview-file-badge">
+                    @Model.FileType.TrimStart('.').ToUpper()
+                </div>
+
+            </div>
+
+            <!-- DOCUMENT VIEWER -->
+            <div class="preview-viewer">
+
+                @if (Model.IsPdf)
+                {
+                    <iframe src="@Url.Action("PreviewPdf", "Documents", new { id = Model.DocumentID })"
+                            title="PDF Document Preview"
+                            class="preview-pdf-frame">
+                    </iframe>
+                }
+                else
+                {
+                    <pre class="preview-text-content">@Model.PreviewContent</pre>
+                }
+
+            </div>
+
+            <!-- DOCUMENT ACTIONS -->
+            <div class="preview-actions">
+
+                <p>Your document is ready for review.</p>
+
+                @if (TempData["ScanError"] != null)
+                {
+                    <p class="text-danger">
+                        @TempData["ScanError"]
+                    </p>
+                }
+
+                <!-- LOCAL PLAGIARISM SCAN -->
+                <form asp-controller="Documents"
+                      asp-action="Scan"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.DocumentID" />
+
+                    <button type="submit" class="preview-check-button">
+                        CHECK FOR PLAGIARISM
+                    </button>
+
+                </form>
+
+                <span class="preview-coming-soon">
+                    TRACE will compare this document with your other uploaded documents.
+                </span>
+
+                <!-- WEB PLAGIARISM SCAN -->
+                <form asp-controller="Documents"
+                      asp-action="ScanWeb"
+                      method="post"
+                      style="margin-top: 20px;">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.DocumentID" />
+
+                    <button type="submit" class="preview-check-button">
+                        CHECK THE WEB
+                    </button>
+
+                </form>
+
+                <span class="preview-coming-soon">
+                    TRACE will search the internet for websites containing similar content.
+                </span>
+
+                <!-- BACK TO MY DOCUMENTS -->
+                <div class="back-to-documents-container">
+
+                    <a asp-controller="Documents"
+                       asp-action="CheckPlagiarism"
+                       class="preview-check-button back-to-documents-button">
+                        GO BACK TO MY DOCUMENTS
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <p class="plagiarism-footer-note">
+            TRACE — Helping you maintain originality in every document.
+        </p>
+
+    </main>
+
+</div>

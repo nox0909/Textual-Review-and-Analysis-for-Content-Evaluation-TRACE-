@@ -1,0 +1,400 @@
+﻿@model PlagDet.Models.ViewModels.SettingsViewModel
+
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <span>TRACE</span>
+
+            <svg viewBox="0 0 64 64"
+                 class="sidebar-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+
+            </svg>
+        </div>
+
+        <nav class="sidebar-navigation">
+            <ul class="sidebar-menu">
+
+                <li>
+                    <a asp-controller="Home" asp-action="Index">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents" asp-action="TranslationLibrary">
+                        Translate
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents" asp-action="History">
+                        History
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents" asp-action="Upload">
+                        Documents
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Account"
+                       asp-action="Settings"
+                       class="active">
+                        Settings
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="sidebar-logout">
+                    Logout
+                </button>
+
+            </form>
+
+            <div class="sidebar-brand">
+                <p>TRACE</p>
+                <small>Your writing companion</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-content settings-page">
+
+        <div class="upload-profile">
+
+            <div class="profile-name">
+
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+
+            </div>
+
+        </div>
+
+        <!-- HERO -->
+        <section class="settings-hero">
+
+            <span class="preview-label">PERSONAL PREFERENCES</span>
+
+            <h1>ACCOUNT SETTINGS</h1>
+
+            <p>
+                Manage your personal information and keep your TRACE
+                account up to date.
+            </p>
+
+            <div class="settings-hero-note">
+                <span>✦</span>
+                Your account, your control.
+            </div>
+
+        </section>
+
+        <!-- SUCCESS MESSAGE -->
+        @if (TempData["SettingsSuccess"] != null)
+        {
+            <div class="settings-success">
+                <span>✓</span>
+                @TempData["SettingsSuccess"]
+            </div>
+        }
+
+        <!-- ERROR MESSAGE -->
+        @if (TempData["SettingsError"] != null)
+        {
+            <div class="settings-validation">
+                @TempData["SettingsError"]
+            </div>
+        }
+
+        <!-- ===================================== -->
+        <!-- ACCOUNT INFORMATION -->
+        <!-- ===================================== -->
+
+        <section class="settings-card">
+
+            <div class="settings-card-heading">
+
+                <div class="settings-section-icon">♙</div>
+
+                <div>
+                    <span class="preview-label">PROFILE</span>
+                    <h2>Account Information</h2>
+                    <p>Update your username without changing your email or password.</p>
+                </div>
+
+            </div>
+
+            <form asp-controller="Account"
+                  asp-action="UpdateUsername"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="settings-fields">
+
+                    <div class="settings-field">
+
+                        <label for="username">Username</label>
+
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               value="@Model.Username"
+                               maxlength="50"
+                               required
+                               placeholder="Enter your username" />
+
+                    </div>
+
+                </div>
+
+                <div class="settings-actions">
+
+                    <button type="submit" class="settings-save-button">
+                        SAVE USERNAME
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- ===================================== -->
+        <!-- CHANGE EMAIL -->
+        <!-- ===================================== -->
+
+        <section class="settings-card">
+
+            <div class="settings-card-heading">
+
+                <div class="settings-section-icon">✉</div>
+
+                <div>
+                    <span class="preview-label">EMAIL</span>
+                    <h2>Change Email Address</h2>
+                    <p>Verify your current password to update your email address.</p>
+                </div>
+
+            </div>
+
+            <form asp-controller="Account"
+                  asp-action="UpdateEmail"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="settings-fields">
+
+                    <div class="settings-field">
+
+                        <label for="email">New Email Address</label>
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               value="@Model.Email"
+                               maxlength="100"
+                               required
+                               placeholder="Enter your new email address" />
+
+                    </div>
+
+                    <div class="settings-field">
+
+                        <label for="emailPassword">Password</label>
+
+                        <input type="password"
+                               id="emailPassword"
+                               name="emailPassword"
+                               required
+                               placeholder="Enter your current password" />
+
+                    </div>
+
+                    <div class="settings-field">
+
+                        <label for="confirmEmailPassword">Confirm Password</label>
+
+                        <input type="password"
+                               id="confirmEmailPassword"
+                               name="confirmEmailPassword"
+                               required
+                               placeholder="Confirm your current password" />
+
+                    </div>
+
+                </div>
+
+                <div class="settings-actions">
+
+                    <button type="submit" class="settings-save-button">
+                        UPDATE EMAIL
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- ===================================== -->
+        <!-- CHANGE PASSWORD -->
+        <!-- ===================================== -->
+
+        <section class="settings-card">
+
+            <div class="settings-card-heading">
+
+                <div class="settings-section-icon">♧</div>
+
+                <div>
+                    <span class="preview-label">SECURITY</span>
+                    <h2>Change Password</h2>
+                    <p>Change your password independently of your username and email.</p>
+                </div>
+
+            </div>
+
+            <form asp-controller="Account"
+                  asp-action="ChangePassword"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="settings-fields">
+
+                    <div class="settings-field">
+
+                        <label for="currentPassword">Current Password</label>
+
+                        <input type="password"
+                               id="currentPassword"
+                               name="currentPassword"
+                               required
+                               placeholder="Enter your current password" />
+
+                    </div>
+
+                    <div class="settings-field">
+
+                        <label for="newPassword">New Password</label>
+
+                        <input type="password"
+                               id="newPassword"
+                               name="newPassword"
+                               minlength="8"
+                               required
+                               placeholder="Enter your new password" />
+
+                    </div>
+
+                    <div class="settings-field">
+
+                        <label for="confirmNewPassword">Confirm New Password</label>
+
+                        <input type="password"
+                               id="confirmNewPassword"
+                               name="confirmNewPassword"
+                               minlength="8"
+                               required
+                               placeholder="Confirm your new password" />
+
+                    </div>
+
+                </div>
+
+                <div class="settings-actions">
+
+                    <button type="submit" class="settings-save-button">
+                        CHANGE PASSWORD
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- LOGOUT -->
+        <section class="settings-logout-card">
+
+            <div>
+                <span class="preview-label">ACCOUNT ACCESS</span>
+                <h3>Sign out of TRACE</h3>
+                <p>End your current session on this device.</p>
+            </div>
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="settings-logout-button">
+                    LOG OUT
+                </button>
+
+            </form>
+
+        </section>
+
+        <p class="plagiarism-footer-note">
+            TRACE — Your account, your workspace.
+        </p>
+
+    </main>
+
+</div>

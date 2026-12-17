@@ -1,0 +1,99 @@
+﻿@{
+    ViewData["Title"] = "Sign Up Successful";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+<div class="auth-container">
+
+    <!-- LEFT: SUCCESS MESSAGE -->
+    <div class="auth-form-panel">
+
+        <div class="auth-form-content">
+
+            <div style="text-align:center; margin-bottom:25px;">
+
+                <svg width="75" height="75"
+                     viewBox="0 0 75 75"
+                     fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <circle cx="37.5" cy="37.5" r="34"
+                            stroke="#D99A38" stroke-width="3" />
+
+                    <path d="M21 38L32 49L54 26"
+                          stroke="#D99A38"
+                          stroke-width="4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round" />
+
+                </svg>
+
+            </div>
+
+            <h1>You're All Set!</h1>
+
+            <p class="auth-description">
+                Your TRACE account has been created successfully.
+                You can now log in and start using TRACE.
+            </p>
+
+            <a asp-controller="Account"
+               asp-action="Login"
+               class="auth-submit"
+               style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                text-decoration: none;
+                width: 100%;
+                box-sizing: border-box;
+                ">
+                Continue to Login
+            </a>
+
+            <p class="auth-switch">
+                Welcome to TRACE!
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT: WATERCOLOR PANEL -->
+    <div class="auth-art-panel auth-art-panel-right">
+
+        <div class="auth-logo auth-logo-right">
+
+            <svg viewBox="0 0 64 64"
+                 class="auth-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+
+            </svg>
+
+            <span>TRACE</span>
+
+        </div>
+
+        <div class="auth-arrow auth-arrow-left">
+            ←
+        </div>
+
+    </div>
+
+</div>

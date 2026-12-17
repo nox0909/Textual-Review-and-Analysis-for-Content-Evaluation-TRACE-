@@ -1,0 +1,252 @@
+﻿@model PlagDet.Models.ViewModels.TranslationViewModel
+
+@{
+    ViewData["Title"] = "Translate Document";
+}
+
+<div class="translation-page">
+
+    <!-- TOP BAR -->
+    <div class="translation-top-bar">
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="preview-back-link">
+            ← BACK TO DASHBOARD
+        </a>
+
+        <div class="upload-profile">
+            <div class="profile-name">
+
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- HERO -->
+    <section class="translation-hero">
+
+        <span class="preview-label">TRACE LANGUAGE TOOLS</span>
+
+        <h1>TRANSLATE DOCUMENT</h1>
+
+        <p>
+            Translate your document or detected matching passages
+            into your preferred language.
+        </p>
+
+    </section>
+
+    <!-- TRANSLATION CARD -->
+    <section class="translation-card">
+
+        <div class="translation-document-info">
+            <span class="preview-label">SELECTED DOCUMENT</span>
+            <h2>@Model.FileName</h2>
+        </div>
+
+        @if (TempData["TranslationError"] != null)
+        {
+            <div class="translation-error">
+                @TempData["TranslationError"]
+            </div>
+        }
+
+        <div asp-validation-summary="ModelOnly"
+             class="translation-error">
+        </div>
+
+        <form asp-controller="Documents"
+              asp-action="Translate"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="resultId"
+                   value="@Model.ResultID" />
+
+            <div class="translation-settings">
+
+                <div class="translation-field">
+
+                    <label for="mode">
+                        WHAT WOULD YOU LIKE TO TRANSLATE?
+                    </label>
+
+                    <select id="mode"
+                            name="mode"
+                            class="translation-select">
+
+                        @if (Model.Mode == "document")
+                        {
+                            <option value="document" selected>
+                                Entire Document
+                            </option>
+
+                            <option value="passages">
+                                Matched Passages
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="document">
+                                Entire Document
+                            </option>
+
+                            <option value="passages" selected>
+                                Matched Passages
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="translation-field">
+
+                    <label for="targetLanguage">
+                        TRANSLATE INTO
+                    </label>
+
+                    <select id="targetLanguage"
+                            name="targetLanguage"
+                            class="translation-select">
+
+                        @foreach (var language in Model.Languages)
+                        {
+                            if (language.Value == Model.TargetLanguage)
+                            {
+                                <option value="@language.Value" selected>
+                                    @language.Text
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@language.Value">
+                                    @language.Text
+                                </option>
+                            }
+                        }
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- ORIGINAL AND TRANSLATED TEXT -->
+            <div class="translation-preview-grid">
+
+                <div class="translation-text-panel">
+
+                    <div class="translation-panel-heading">
+                        <span>ORIGINAL TEXT</span>
+                        <span>ENGLISH</span>
+                    </div>
+
+                    <div class="translation-text-content">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.OriginalText))
+                        {
+                            @Model.OriginalText
+                        }
+                        else
+                        {
+                            <span class="translation-placeholder">
+                                Your original text will appear here.
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+                <div class="translation-text-panel translated-panel">
+
+                    <div class="translation-panel-heading">
+                        <span>TRANSLATED TEXT</span>
+                        <span>RESULT</span>
+                    </div>
+
+                    <div class="translation-text-content">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.TranslatedText))
+                        {
+                            @Model.TranslatedText
+                        }
+                        else
+                        {
+                            <span class="translation-placeholder">
+                                Your translated text will appear here.
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="translation-actions">
+
+                <button type="submit"
+                        class="translation-submit-button">
+
+                    @(string.IsNullOrWhiteSpace(Model.TranslatedText)
+                        ? "TRANSLATE NOW"
+                        : "TRANSLATE AGAIN")
+
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(Model.TranslatedText))
+                {
+                    <button type="button"
+                            class="translation-copy-button"
+                            onclick="copyTranslation()">
+                        COPY TRANSLATION
+                    </button>
+                }
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <p class="plagiarism-footer-note">
+        TRACE — Helping you understand writing in every language.
+    </p>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        function copyTranslation() {
+            const text = String(@Html.Raw(
+                                    System.Text.Json.JsonSerializer.Serialize(Model.TranslatedText ?? "")
+                            );
+
+            navigator.clipboard.writeText(text)
+                .then(() => alert("Translation copied successfully!"))
+                .catch(() => alert("Could not copy the translation."));
+        }
+    </script>
+
+}

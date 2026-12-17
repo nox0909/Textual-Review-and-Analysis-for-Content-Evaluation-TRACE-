@@ -1,0 +1,167 @@
+﻿@model PlagDet.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Sign Up";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+<div class="auth-container">
+
+    <!-- LEFT: SIGN UP FORM -->
+    <div class="auth-form-panel">
+
+        <div class="auth-form-content">
+
+            <h1>Sign Up</h1>
+
+            <p class="auth-description">
+                Welcome! Please create your account<br />
+                to get started.
+            </p>
+
+            <form asp-controller="Account"
+                  asp-action="Register"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger auth-validation-summary">
+                </div>
+
+
+                <!-- USERNAME -->
+                <div class="auth-field">
+
+                    <label asp-for="Username">Username</label>
+
+                    <input asp-for="Username"
+                           class="auth-input"
+                           placeholder="Username"
+                           autocomplete="username" />
+
+                    <span asp-validation-for="Username"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+                <div class="auth-field">
+
+                    <label asp-for="Password">Password</label>
+
+                    <input asp-for="Password"
+                           class="auth-input"
+                           placeholder="Password"
+                           autocomplete="new-password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- EMAIL -->
+                <div class="auth-field">
+
+                    <label asp-for="Email">Email</label>
+
+                    <input asp-for="Email"
+                           class="auth-input"
+                           placeholder="Email"
+                           autocomplete="email" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- CONFIRM PASSWORD -->
+                <div class="auth-field">
+
+                    <label asp-for="ConfirmPassword">
+                        Confirm Password
+                    </label>
+
+                    <input asp-for="ConfirmPassword"
+                           class="auth-input"
+                           placeholder="Confirm Password"
+                           autocomplete="new-password" />
+
+                    <span asp-validation-for="ConfirmPassword"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- SIGN UP BUTTON -->
+                <button type="submit" class="auth-submit">
+                    Sign Up
+                </button>
+
+
+                <!-- LOGIN LINK -->
+                <p class="auth-switch">
+                    Already Have an account?
+
+                    <a asp-controller="Account"
+                       asp-action="Login">
+                        Login Now
+                    </a>
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT: WATERCOLOR PANEL -->
+    <div class="auth-art-panel auth-art-panel-right">
+
+        <div class="auth-logo auth-logo-right">
+
+            <!-- Magnifying glass logo -->
+            <svg viewBox="0 0 64 64"
+                 class="auth-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+
+            </svg>
+
+            <span>TRACE</span>
+
+        </div>
+
+        <div class="auth-arrow auth-arrow-left">
+            ←
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

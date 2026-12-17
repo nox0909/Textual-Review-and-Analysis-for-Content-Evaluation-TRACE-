@@ -1,0 +1,613 @@
+﻿
+@model IEnumerable<PlagDet.Models.Document>
+
+@{
+    ViewData["Title"] = "My Documents";
+}
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <span>TRACE</span>
+
+            <svg viewBox="0 0 64 64"
+                 class="sidebar-logo-icon"
+                 xmlns="http://www.w3.org/2000/svg"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="8" y="5" width="43" height="43" rx="3" />
+                <path d="M8 14h43" />
+                <circle cx="29" cy="29" r="11" />
+                <circle cx="29" cy="29" r="6" />
+                <path d="m37 37 15 15 5-5-15-15" />
+                <path d="M15 9h2 M21 9h2 M27 9h2" />
+
+            </svg>
+        </div>
+
+        <!-- NAVIGATION -->
+        <nav class="sidebar-navigation">
+
+            <ul class="sidebar-menu">
+
+                <li>
+                    <a asp-controller="Home"
+                       asp-action="Index">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="TranslationLibrary"
+                       class="sidebar-link">
+                        Translate
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Documents"
+                       asp-action="History"
+                       class="sidebar-link">
+                        History
+                    </a>
+                </li>
+
+                <!-- DOCUMENTS -->
+                <li class="documents-menu-item">
+
+                    <div class="documents-menu-heading">
+                        <span>Documents</span>
+                        <span class="documents-menu-arrow">&#9662;</span>
+                    </div>
+
+                    <ul class="documents-submenu">
+
+                        <li>
+                            <a asp-controller="Documents"
+                               asp-action="Upload">
+                                Upload Document
+                            </a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Documents"
+                               asp-action="CheckPlagiarism"
+                               class="active">
+                                My Documents
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </li>
+
+                <li>
+                    <a asp-controller="Account"
+                       asp-action="Settings">
+                        Settings
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="sidebar-logout">
+                    Logout
+                </button>
+
+            </form>
+
+            <div class="sidebar-brand">
+                <p>TRACE</p>
+                <small>Your writing companion</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section class="dashboard-content plagiarism-page">
+
+        <!-- USER PROFILE -->
+        <div class="upload-profile">
+
+            <div class="profile-name">
+
+                <svg class="profile-icon"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21a7 7 0 0 1 14 0"></path>
+
+                </svg>
+
+                <span>@User.Identity?.Name</span>
+
+            </div>
+
+        </div>
+
+        <!-- PAGE HEADING -->
+        <section class="plagiarism-hero">
+
+            <h1>MY DOCUMENTS</h1>
+
+            <p>
+                Manage your uploaded documents and open them
+                inside TRACE before checking for plagiarism.
+            </p>
+
+        </section>
+
+        <!-- SUCCESS MESSAGE -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="document-success-message">
+                <span class="success-check">&#10003;</span>
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- DOCUMENTS CARD -->
+        <section class="plagiarism-main-card">
+
+            <div class="plagiarism-card-heading">
+                <h2>Your Uploaded Documents</h2>
+                <p>Select a document to view its contents.</p>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="plagiarism-document-list">
+
+                    @foreach (var document in Model)
+                    {
+                        <div class="plagiarism-document-card">
+
+                            <div class="plagiarism-document-icon">
+                                <span>
+                                    @document.FileType?.TrimStart('.').ToUpper()
+                                </span>
+                            </div>
+
+                            <div class="plagiarism-document-info">
+
+                                <h3>@document.FileName</h3>
+
+                                <p>
+                                    @document.FileType
+                                    <span>•</span>
+                                    Uploaded:
+                                    @(document.UploadedAt?.ToString("MMM dd, yyyy") ?? "Unknown")
+                                </p>
+
+                            </div>
+
+                            <div class="document-card-actions">
+
+                                <!-- OPEN DOCUMENT -->
+                                <a asp-controller="Documents"
+                                   asp-action="Preview"
+                                   asp-route-id="@document.DocumentID"
+                                   class="plagiarism-select-button">
+                                    OPEN DOCUMENT
+                                </a>
+
+                                <!-- DELETE DOCUMENT -->
+                                <button type="button"
+                                        class="plagiarism-delete-button"
+                                        data-document-id="@document.DocumentID"
+                                        data-document-name="@document.FileName">
+                                    DELETE
+                                </button>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="plagiarism-empty-state">
+
+                    <h3>No Documents Yet</h3>
+
+                    <p>
+                        You haven't uploaded any documents.
+                        Upload your first document to get started.
+                    </p>
+
+                    <a asp-controller="Documents"
+                       asp-action="Upload"
+                       class="plagiarism-upload-button">
+                        UPLOAD DOCUMENT
+                    </a>
+
+                </div>
+            }
+
+        </section>
+
+        <!-- FOOTER -->
+        <p class="plagiarism-footer-note">
+            TRACE — Helping you maintain originality in every document.
+        </p>
+
+    </section>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="delete-modal-overlay"
+         id="deleteDocumentModal"
+         aria-hidden="true">
+
+        <div class="delete-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="deleteModalTitle">
+
+            <div class="delete-modal-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="m19 6-1 14H6L5 6" />
+                    <path d="M10 11v5 M14 11v5" />
+
+                </svg>
+
+            </div>
+
+            <h2 id="deleteModalTitle">Delete Document?</h2>
+
+            <p>
+                Are you sure you want to delete
+                <strong id="deleteDocumentName">this document</strong>?
+                This action cannot be undone.
+            </p>
+
+            <div class="delete-modal-actions">
+
+                <button type="button"
+                        class="delete-cancel-button"
+                        id="cancelDocumentDelete">
+                    Cancel
+                </button>
+
+                <form asp-controller="Documents"
+                      asp-action="DeleteDocument"
+                      method="post"
+                      id="deleteDocumentForm">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           id="deleteDocumentId" />
+
+                    <button type="submit"
+                            class="delete-confirm-button">
+                        Yes, Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Styles {
+    <style>
+
+        /* SUCCESS MESSAGE */
+        .document-success-message {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #edf6ed;
+            border: 1px solid #d5e8d3;
+            color: #52764f;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            animation: deleteFadeIn 0.4s ease;
+        }
+
+        .success-check {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        /* DOCUMENT ACTIONS */
+        .document-card-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .plagiarism-delete-button {
+            border: 1px solid #eadbd0;
+            background: #fffaf6;
+            color: #a45b4e;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .plagiarism-delete-button:hover {
+            background: #a45b4e;
+            color: white;
+            border-color: #a45b4e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 14px rgba(164, 91, 78, 0.15);
+        }
+
+        /* MODAL BACKGROUND */
+        .delete-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(53, 42, 34, 0.48);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .delete-modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* MODAL BOX */
+        .delete-modal {
+            background: #fffdf9;
+            width: 100%;
+            max-width: 430px;
+            padding: 35px;
+            border-radius: 22px;
+            border: 1px solid #eee2d7;
+            box-shadow: 0 20px 60px rgba(55, 42, 32, 0.2);
+            text-align: center;
+            transform: translateY(15px);
+            transition: transform 0.25s ease;
+        }
+
+        .delete-modal-overlay.show .delete-modal {
+            transform: translateY(0);
+        }
+
+        /* DELETE ICON */
+        .delete-modal-icon {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #f8e9e3;
+            color: #a45b4e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-modal-icon svg {
+            width: 29px;
+            height: 29px;
+        }
+
+        /* MODAL TEXT */
+        .delete-modal h2 {
+            color: #514237;
+            font-size: 23px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .delete-modal p {
+            color: #8b7b6e;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 27px;
+        }
+
+        .delete-modal p strong {
+            color: #514237;
+            overflow-wrap: anywhere;
+        }
+
+        /* MODAL BUTTONS */
+        .delete-modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .delete-modal-actions button {
+            border-radius: 12px;
+            padding: 12px 21px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .delete-cancel-button {
+            background: #f4eee8;
+            color: #514237;
+            border: 1px solid #e8ddd2;
+        }
+
+        .delete-cancel-button:hover {
+            background: #eae0d6;
+            transform: translateY(-2px);
+        }
+
+        .delete-confirm-button {
+            background: #a45b4e;
+            color: white;
+            border: 1px solid #a45b4e;
+        }
+
+        .delete-confirm-button:hover {
+            background: #88483e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 14px rgba(164, 91, 78, 0.18);
+        }
+
+        /* ANIMATION */
+        @@keyframes deleteFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* RESPONSIVE */
+        @@media (max-width: 600px) {
+
+            .document-card-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .delete-modal {
+                padding: 27px 20px;
+            }
+
+            .delete-modal-actions {
+                flex-direction: column-reverse;
+            }
+
+            .delete-modal-actions button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const modal = document.getElementById("deleteDocumentModal");
+            const documentIdInput = document.getElementById("deleteDocumentId");
+            const documentName = document.getElementById("deleteDocumentName");
+            const cancelButton = document.getElementById("cancelDocumentDelete");
+
+            // Check that all required elements exist.
+            if (!modal || !documentIdInput ||
+                !documentName || !cancelButton) {
+                return;
+            }
+
+            // OPEN DELETE CONFIRMATION
+            const deleteButtons = document.querySelectorAll(
+                "button.plagiarism-delete-button"
+            );
+
+            deleteButtons.forEach(function (button) {
+
+                button.addEventListener("click", function () {
+
+                    const id = button.getAttribute("data-document-id");
+                    const name = button.getAttribute("data-document-name");
+
+                    documentIdInput.value = id || "";
+                    documentName.textContent = name || "this document";
+
+                    modal.classList.add("show");
+                    modal.setAttribute("aria-hidden", "false");
+
+                });
+
+            });
+
+            // CLOSE MODAL
+            function closeDeleteModal() {
+
+                modal.classList.remove("show");
+                modal.setAttribute("aria-hidden", "true");
+
+            }
+
+            // CANCEL BUTTON
+            cancelButton.addEventListener("click", closeDeleteModal);
+
+            // CLICK OUTSIDE MODAL
+            modal.addEventListener("click", function (event) {
+
+                if (event.target === modal) {
+                    closeDeleteModal();
+                }
+
+            });
+
+            // ESCAPE KEY
+            document.addEventListener("keydown", function (event) {
+
+                if (event.key === "Escape" &&
+                    modal.classList.contains("show")) {
+
+                    closeDeleteModal();
+
+                }
+
+            });
+
+        });
+    </script>
+}
