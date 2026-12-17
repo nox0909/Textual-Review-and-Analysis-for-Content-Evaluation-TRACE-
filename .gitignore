@@ -1,5 +1,18 @@
+
+# Visual Studio
 .vs/
-**/bin/
-**/obj/
 *.user
 *.suo
+
+# Build files
+**/bin/
+**/obj/
+
+# Database backups and local database files
+*.bak
+*.mdf
+*.ldf
+
+# Local environment files
+.env
+.env.*

@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using PlagDet.Data;
 using Microsoft.AspNetCore.Identity;
@@ -5,17 +6,16 @@ using PlagDet.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddHttpClient<PlagDet.Services.TavilySearchService>();
 builder.Services.AddHttpClient<PlagDet.Services.MyMemoryTranslationService>();
 
-// Connect to SQL Server database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
-// Configure cookie authentication
+
 builder.Services.AddAuthentication(
     CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -25,11 +25,18 @@ builder.Services.AddAuthentication(
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
         options.SlidingExpiration = true;
     });
+
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Automatically create the database and apply migrations.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
